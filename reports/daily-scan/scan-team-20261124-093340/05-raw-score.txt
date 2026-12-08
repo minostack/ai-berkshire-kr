@@ -1,0 +1,105 @@
+============================================================
+100점 스코어링: 090710  [v1-unvalidated-2026-09]
+============================================================
+  ⚠️  검증 전 초기 가설 모델입니다 — 매수 지시가 아닙니다 (가이드 8단계).
+
+  종목: 휴림로봇 (090710)  as_of 2026-11-24T09:39:39
+  1차 필터: ✅ 통과 (가격/시총/거래대금 확인됨 — 관리종목·ETF 여부는 미검증)
+
+  영역                           점수 결측
+  ────────────────────── ──────── ────────────────────
+  Trend                    0/20  -
+  Momentum                20/20  -
+  Volume/Liquidity        20/20  -
+  Foreign/Institution      0/20  foreign_5d_sum, institution_5d_sum, today_foreign_institution
+  Pattern/Breakout        10/10  -
+  Risk                     0/10  -
+
+  총점: 산출 불가 (INCOMPLETE)
+  확인된 점수: 50점 / 확인 가능 배점: 80점
+  결측 항목: foreign_institution.foreign_5d_sum, foreign_institution.institution_5d_sum, foreign_institution.today_foreign_institution
+  ⚠️  결측 종목을 100점 환산하거나 완전 데이터 종목과 같은 순위로 비교하지 마십시오.
+============================================================
+100점 스코어링: 000150  [v1-unvalidated-2026-09]
+============================================================
+  ⚠️  검증 전 초기 가설 모델입니다 — 매수 지시가 아닙니다 (가이드 8단계).
+
+  종목: 두산 (000150)  as_of 2026-11-24T09:40:15
+  1차 필터: ✅ 통과 (가격/시총/거래대금 확인됨 — 관리종목·ETF 여부는 미검증)
+
+  영역                           점수 결측
+  ────────────────────── ──────── ────────────────────
+  Trend                    0/20  -
+  Momentum                 6/20  -
+  Volume/Liquidity        10/20  -
+  Foreign/Institution      0/20  foreign_5d_sum, institution_5d_sum, today_foreign_institution
+  Pattern/Breakout         0/10  -
+  Risk                     0/10  -
+
+  총점: 산출 불가 (INCOMPLETE)
+  확인된 점수: 16점 / 확인 가능 배점: 80점
+  결측 항목: foreign_institution.foreign_5d_sum, foreign_institution.institution_5d_sum, foreign_institution.today_foreign_institution
+  ⚠️  결측 종목을 100점 환산하거나 완전 데이터 종목과 같은 순위로 비교하지 마십시오.
+============================================================
+100점 스코어링: 222800  [v1-unvalidated-2026-09]
+============================================================
+  ⚠️  검증 전 초기 가설 모델입니다 — 매수 지시가 아닙니다 (가이드 8단계).
+
+  종목: 심텍 (222800)  as_of 2026-11-24T09:40:52
+  1차 필터: ✅ 통과 (가격/시총/거래대금 확인됨 — 관리종목·ETF 여부는 미검증)
+
+  영역                           점수 결측
+  ────────────────────── ──────── ────────────────────
+  Trend                    0/20  -
+  Momentum                 0/20  -
+  Volume/Liquidity        10/20  -
+  Foreign/Institution      0/20  foreign_5d_sum, institution_5d_sum, today_foreign_institution
+  Pattern/Breakout         0/10  -
+  Risk                     5/10  -
+
+  총점: 산출 불가 (INCOMPLETE)
+  확인된 점수: 15점 / 확인 가능 배점: 80점
+  결측 항목: foreign_institution.foreign_5d_sum, foreign_institution.institution_5d_sum, foreign_institution.today_foreign_institution
+  ⚠️  결측 종목을 100점 환산하거나 완전 데이터 종목과 같은 순위로 비교하지 마십시오.
+============================================================
+100점 스코어링: 031980  [v1-unvalidated-2026-09]
+============================================================
+  ⚠️  검증 전 초기 가설 모델입니다 — 매수 지시가 아닙니다 (가이드 8단계).
+
+  종목: 피에스케이홀딩스 (031980)  as_of 2026-11-24T09:41:28
+  1차 필터: ✅ 통과 (가격/시총/거래대금 확인됨 — 관리종목·ETF 여부는 미검증)
+
+  영역                           점수 결측
+  ────────────────────── ──────── ────────────────────
+  Trend                    0/20  -
+  Momentum                 0/20  -
+  Volume/Liquidity         0/20  -
+  Foreign/Institution      0/20  foreign_5d_sum, institution_5d_sum, today_foreign_institution
+  Pattern/Breakout         0/10  -
+  Risk                     0/10  -
+
+  총점: 산출 불가 (INCOMPLETE)
+  확인된 점수: 0점 / 확인 가능 배점: 80점
+  결측 항목: foreign_institution.foreign_5d_sum, foreign_institution.institution_5d_sum, foreign_institution.today_foreign_institution
+  ⚠️  결측 종목을 100점 환산하거나 완전 데이터 종목과 같은 순위로 비교하지 마십시오.
+============================================================
+100점 스코어링: 402340  [v1-unvalidated-2026-09]
+============================================================
+  ⚠️  검증 전 초기 가설 모델입니다 — 매수 지시가 아닙니다 (가이드 8단계).
+
+  종목: SK스퀘어 (402340)  as_of 2026-11-24T09:42:04
+  1차 필터: ✅ 통과 (가격/시총/거래대금 확인됨 — 관리종목·ETF 여부는 미검증)
+
+  영역                           점수 결측
+  ────────────────────── ──────── ────────────────────
+  Trend                    0/20  -
+  Momentum                 0/20  -
+  Volume/Liquidity        10/20  -
+  Foreign/Institution      0/20  foreign_5d_sum, institution_5d_sum, today_foreign_institution
+  Pattern/Breakout         0/10  -
+  Risk                     0/10  -
+
+  총점: 산출 불가 (INCOMPLETE)
+  확인된 점수: 10점 / 확인 가능 배점: 80점
+  결측 항목: foreign_institution.foreign_5d_sum, foreign_institution.institution_5d_sum, foreign_institution.today_foreign_institution
+  ⚠️  결측 종목을 100점 환산하거나 완전 데이터 종목과 같은 순위로 비교하지 마십시오.

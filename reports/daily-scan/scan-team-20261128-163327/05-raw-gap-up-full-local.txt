@@ -1,0 +1,30 @@
+  ⚠️  [유니버스] KOSPI200: 2026-11-28는 구성종목 이력(2026-11-26) 밖 — universe_membership uv_e4d2ef288407e173 @ 2026-11-26 명단 사용(2일 차이)
+  ⚠️  [유니버스] KOSDAQ150: 2026-11-28는 구성종목 이력(2026-11-26) 밖 — universe_membership uv_77356d79c47801e5 @ 2026-11-26 명단 사용(2일 차이)
+[로컬 기준 일봉 교차 계산 — 읽기 전용, 갭 = 마지막 봉 시가/전일 종가 - 1, >=3.0%] 조건충족 26종목
+bar keys: ['date', 'open', 'high', 'low', 'close', 'volume', 'traded_value']
+466100 클로봇            gap=+9.06% date=2026-11-27 open=19,860 prev_close=18,210 close=23,650 flag=None
+278470 에이피알           gap=+7.87% date=2026-11-27 open=322,000 prev_close=298,500 close=299,500 flag=None
+069620 대웅제약           gap=+5.69% date=2026-11-27 open=98,500 prev_close=93,200 close=95,400 flag=None
+087010 펩트론            gap=+5.58% date=2026-11-27 open=89,000 prev_close=84,300 close=97,500 flag=None
+108490 로보티즈           gap=+4.99% date=2026-11-27 open=294,500 prev_close=280,500 close=302,500 flag=None
+307950 현대오토에버         gap=+4.58% date=2026-11-27 open=365,000 prev_close=349,000 close=375,500 flag=None
+056080 유진로봇           gap=+4.43% date=2026-11-27 open=9,190 prev_close=8,800 close=10,030 flag=None
+437730 삼현             gap=+4.33% date=2026-11-27 open=62,700 prev_close=60,100 close=60,500 flag=None
+277810 레인보우로보틱스       gap=+4.28% date=2026-11-27 open=487,000 prev_close=467,000 close=531,000 flag=None
+218410 RFHIC          gap=+4.17% date=2026-11-27 open=62,500 prev_close=60,000 close=66,200 flag=None
+347850 디앤디파마텍         gap=+3.98% date=2026-11-27 open=37,900 prev_close=36,450 close=42,150 flag=None
+348370 엔켐             gap=+3.94% date=2026-11-27 open=8,710 prev_close=8,380 close=10,670 flag=None
+348210 넥스틴            gap=+3.90% date=2026-11-27 open=21,300 prev_close=20,500 close=24,000 flag=None
+058610 에스피지           gap=+3.79% date=2026-11-27 open=93,000 prev_close=89,600 close=93,100 flag=None
+352480 씨앤씨인터내셔널       gap=+3.75% date=2026-11-27 open=19,350 prev_close=18,650 close=20,300 flag=None
+090360 로보스타           gap=+3.52% date=2026-11-27 open=61,700 prev_close=59,600 close=65,200 flag=None
+100790 미래에셋벤처투자       gap=+3.46% date=2026-11-27 open=19,420 prev_close=18,770 close=19,770 flag=None
+319400 현대무벡스          gap=+3.43% date=2026-11-27 open=17,190 prev_close=16,620 close=19,500 flag=None
+003030 세아제강지주         gap=+3.42% date=2026-11-27 open=102,700 prev_close=99,300 close=105,800 flag=None
+125490 한라캐스트          gap=+3.40% date=2026-11-27 open=11,850 prev_close=11,460 close=12,430 flag=None
+032500 케이엠더블유         gap=+3.32% date=2026-11-27 open=21,800 prev_close=21,100 close=25,950 flag=None
+214370 케어젠            gap=+3.28% date=2026-11-27 open=28,300 prev_close=27,400 close=30,050 flag=None
+085660 차바이오텍          gap=+3.28% date=2026-11-27 open=7,560 prev_close=7,320 close=8,300 flag=None
+483650 달바글로벌          gap=+3.27% date=2026-11-27 open=138,900 prev_close=134,500 close=136,000 flag=None
+090710 휴림로봇           gap=+3.24% date=2026-11-27 open=7,020 prev_close=6,800 close=7,250 flag=None
+030530 원익홀딩스          gap=+3.10% date=2026-11-27 open=28,300 prev_close=27,450 close=28,700 flag=None

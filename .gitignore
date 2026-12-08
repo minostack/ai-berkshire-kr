@@ -134,3 +134,7 @@ cvd_selection/research/output/
 # ────────────────────────────────────────
 data_transfer/DOWNLOAD/*
 !data_transfer/DOWNLOAD/.gitkeep
+
+# 지연 측정 도구 작업 폴더·모의투자 토큰 (tools/latency_probe.py)
+/work/
+/.kis_mock_token.json
