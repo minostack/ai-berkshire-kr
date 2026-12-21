@@ -765,12 +765,33 @@ BUY_CANDIDATE vs WATCH, 점수·순위 단조성
 | `--market-div` | `UN` | 쉼표 구분 J,NX,UN (기본 UN = KRX+NXT 통합) |
 | `--index` | `KOSPI200,KOSDAQ150` |  |
 | `--since` |  | 이 날짜부터 확정 미완 거래일을 본다(기본 30일 전) |
+| `--codes` |  | 지수 대신 종목코드 직접 지정(쉼표 구분) — 편입 종목 소급용 |
 | `--run-id` |  | 실행 ID를 고정한다(미지정 시 자동 생성) |
 | `--config` |  | 설정 파일 경로 |
 | `--log-json` |  | 사람이 읽는 출력 대신 JSON 한 줄 |
 | `--dry-run` |  | 파일을 쓰지 않고 결과만 확인 |
 
 ## `universe`
+
+### `universe backfill`
+
+편입 종목 소급 — 새 구성종목의 과거 1분봉·정규장 일봉·체결량(16:10 적재의 마지막 단계)
+
+> 상세는 `ingestion/universe_backfill.py` 머리말. 16:10 잠정 적재의 마지막 선택 단계로
+> 돌고(`--no-lock`, 적재가 잠금을 이미 잡았다), 따로 돌리면 실행 잠금을 잡는다.
+
+| 옵션 | 기본값 | 설명 |
+|---|---|---|
+| `-h`, `--help` | `==SUPPRESS==` | show this help message and exit |
+| `--index` | `KOSPI200,KOSDAQ150` |  |
+| `--since` |  | 소급 시작일(기본: 기준 종목 1분봉 첫날, 최대 360일 전) |
+| `--codes` |  | 편입 판정 대신 종목코드 직접 지정(쉼표 구분) |
+| `--force` |  | 장부에 끝난 기록이 있어도 다시 한다 |
+| `--no-lock` |  | 실행 잠금을 잡지 않는다(적재 안에서 돌 때) |
+| `--run-id` |  | 실행 ID를 고정한다(미지정 시 자동 생성) |
+| `--config` |  | 설정 파일 경로 |
+| `--log-json` |  | 사람이 읽는 출력 대신 JSON 한 줄 |
+| `--dry-run` |  | 파일을 쓰지 않고 결과만 확인 |
 
 ### `universe build`
 

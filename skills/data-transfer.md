@@ -42,6 +42,8 @@ python -m data_transfer.transfer status --start 2026-10-27 --end 2026-11-03
 # 2. 내보내기 (PC1) — data_transfer\DOWNLOAD\bars_<구간>_<PC이름>_<시각>.zip
 python -m data_transfer.transfer export --date 2026-11-03
 python -m data_transfer.transfer export --start 2026-10-27 --end 2026-11-03
+# 편입 종목 소급분(`universe backfill`)만 — 그 종목의 KRX·NXT 행, 지수 일봉 제외
+python -m data_transfer.transfer export --start 2025-12-26 --end 2026-12-18 --codes 000500,001740
 
 # 묶음 목록
 python -m data_transfer.transfer list

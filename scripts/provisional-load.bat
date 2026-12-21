@@ -32,6 +32,11 @@ REM               -> rebuild (dry-run first, write only if 0 unresolved)
 REM               -> verify last 60 days -> data/index_stocks.json.
 REM               History ends at the last day with KRX data (yesterday).
 REM
+REM            6) backfill for newly added constituents (universe backfill),
+REM               optional: past 1-min bars (KRX, NXT), regular daily bars and
+REM               trade sides for members added after the backfill start.
+REM               No-op when there is none. See docs/UNIVERSE_STANDARD.md 5.
+REM
 REM Provisional bar: price is the regular-session value, but volume is
 REM   the 1-min sum (regular + after-hours single price), so it is
 REM   approximate. Stored as revision 0 and overwritten by the next

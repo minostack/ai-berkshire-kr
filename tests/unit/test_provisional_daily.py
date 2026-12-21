@@ -257,12 +257,13 @@ def test_잠정_적재는_확정_단계를_모두_마친_뒤_잠정_봉을_만�
 
     final = daily_load_steps(date(2026, 10, 6), since=date(2026, 10, 2))
     prov = daily_load_steps(date(2026, 10, 6), since=date(2026, 10, 2), provisional=True)
-    # 확정 단계 → 오늘 잠정 봉 → 체결량 → 구성종목 이력(선택 단계 둘, 맨 끝)
-    assert prov[:-3] == final[:-1] and prov[-2] == final[-1]
-    assert prov[-3][:4] == ["daily-cache", "provisional", "--date", "2026-10-06"]
-    assert prov[-2][:2] == ["trade-sides", "daily"]
-    assert prov[-1][:2] == ["universe", "refresh"]
-    assert not any(s[:2] == ["universe", "refresh"] for s in final)     # 08:30에는 없다
+    # 확정 단계 → 오늘 잠정 봉 → 체결량 → 구성종목 이력 → 편입 종목 소급(선택 단계, 맨 끝)
+    assert prov[:-4] == final[:-1] and prov[-3] == final[-1]
+    assert prov[-4][:4] == ["daily-cache", "provisional", "--date", "2026-10-06"]
+    assert prov[-3][:2] == ["trade-sides", "daily"]
+    assert prov[-2][:2] == ["universe", "refresh"]
+    assert prov[-1][:2] == ["universe", "backfill"] and "--no-lock" in prov[-1]
+    assert not any(s[0] == "universe" for s in final)                  # 08:30에는 없다
 
 
 # ── 장부는 확정 안 된 날 앞까지만 ───────────────────────────
@@ -309,9 +310,9 @@ def test_밀린_날은_1분봉_잠정_확정_순서이고_오늘_잠정은_맨_�
                      "daily-cache build", "daily-cache build",
                      "daily-cache readjust",
                      "daily-cache regular-from-minute", "daily-cache provisional",
-                     "trade-sides daily", "universe refresh"]
+                     "trade-sides daily", "universe refresh", "universe backfill"]
     assert "--venue" not in steps[0] and "NXT" in steps[1]     # KRX 다음 NXT 1분봉
-    backlog, today = steps[2], steps[-3]
+    backlog, today = steps[2], steps[-4]
     assert backlog[backlog.index("--start") + 1] == "2026-10-12"
     assert backlog[backlog.index("--end") + 1] == "2026-10-13"      # 어제까지
     assert "--missing-only" in backlog

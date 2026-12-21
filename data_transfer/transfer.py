@@ -135,13 +135,18 @@ def cmd_export(args) -> int:
     from cvd_obv.ingestion.run_lock import LockTimeout
     start, end = _range(args, need=True)
     tables = _tables(args.tables)
+    codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()]
+    if codes:
+        tables = [t for t in tables if t != "benchmark_bars"]
     print(f"내보내기 {start} ~ {end} — 테이블 {', '.join(tables)}"
-          + ("" if args.no_universe else " + 구성종목 이력(최신 버전 전체)"))
+          + ("" if args.no_universe else " + 구성종목 이력(최신 버전 전체)")
+          + (f" — 종목 {len(codes)}개만" if codes else ""))
     try:
         with _lock("data-transfer export", args.lock_wait):
             path, manifest = export_package(start, end, tables=tables,
                                             out_dir=args.out,
-                                            include_universe=not args.no_universe)
+                                            include_universe=not args.no_universe,
+                                            codes=codes or None)
     except LockTimeout as exc:
         print(f"  ❌ {exc}")
         return EXIT_ERROR
@@ -310,6 +315,9 @@ def build_parser():
     ex.add_argument("--out", help=f"저장 폴더(기본 {DOWNLOAD_DIR})")
     ex.add_argument("--no-universe", action="store_true",
                     help="구성종목 이력(지수별 최신 버전)을 넣지 않는다")
+    ex.add_argument("--codes", default=None,
+                    help="이 종목(쉼표 구분)의 KRX·NXT 행만 — 편입 종목 소급분 옮기기. "
+                         "지수 일봉은 빠진다")
     ex.add_argument("--lock-wait", type=float, default=3600,
                     help="적재가 돌고 있으면 기다릴 초(기본 3600)")
     ex.set_defaults(func=cmd_export)

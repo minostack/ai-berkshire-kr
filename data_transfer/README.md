@@ -54,7 +54,7 @@ python -m data_transfer.transfer status
 | 명령 | 하는 일 | 주요 옵션 |
 |---|---|---|
 | `status` | 장부(`confirmed_through`, 마지막 확정·잠정 실행 시각), 날짜별 표, 테이블별 파일 수·용량 | `--date` / `--start --end` / `--days N`(기본 14일) / `--json` |
-| `export` | 지정일 또는 구간의 행을 zip 하나로 쓴다 | `--date` 또는 `--start [--end]`, `--tables`, `--out` |
+| `export` | 지정일 또는 구간의 행을 zip 하나로 쓴다 | `--date` 또는 `--start [--end]`, `--tables`, `--out`, `--codes`(그 종목의 KRX·NXT 행만 — 편입 종목 소급분, 지수 일봉은 빠진다) |
 | `list` | DOWNLOAD의 묶음 목록(구간·보낸 PC·행 수) | `--dir` |
 | `import` | 묶음의 해시를 확인한 뒤, 받는 PC에 **없는 행만** 새 파일로 쓰고 적재 장부를 옮긴다. 끝에 `calendar build` 실행 | `--latest`, `--dry-run`, `--no-calendar` |
 

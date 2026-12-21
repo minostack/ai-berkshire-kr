@@ -155,6 +155,7 @@ git push origin main
 - 스캐너 명단은 `universe_on(기준일)` 하나 — 이력이 덮으면 이력, 이력 뒤면 `index_stocks.json`(경고), 이력 전이면 오류
 - 백테스트 모집단은 `membership_intervals()`/`flat_intervals()`(이력만), 수집 대상은 `current_universe()`
 - `data/index_stocks.json`을 직접 열지 않는다 — 해석은 `read_index_file()`, 쓰기는 `tools/update_index.py`만
+- 편입 종목 소급 = 16:10 적재 마지막 `universe backfill`(선택 단계, 2026-12-21부터) — 새로 들어온 종목의 과거 1분봉·정규장 일봉·체결량을 기존 종목 범위로 채운다. 장부 `data/manifests/universe_backfill_state.json`. PC2로는 `export --codes`로 옮긴다
 
 ## .gitignore 핵심 항목
 

@@ -1559,6 +1559,8 @@ def daily_load_steps(today: date, days: int = 10, since: date = None,
        시각으로 정한다(16:10 오늘 잠정, 08:30 어제 확정, 밀린 날 메우기)
     7. (`provisional`) 구성종목 이력 갱신(`universe refresh`) — 선택 단계. 이력과
        `index_stocks.json`을 KRX 자료가 있는 마지막 거래일(16:10이면 어제)까지 늘린다
+    8. (`provisional`) 편입 종목 소급(`universe backfill`) — 선택 단계. 새로 들어온
+       종목의 과거 1분봉·정규장 일봉·체결량(`ingestion/universe_backfill.py`)
 
     `since`를 주면 catchup이 그날까지 거슬러 가도록 `--days`도 달력일 수로 넓힌다
     (catchup은 `--days`거래일을 먼저 받고 `--since`로 자른다 — 기본 10이면 오래
@@ -1602,6 +1604,8 @@ def daily_load_steps(today: date, days: int = 10, since: date = None,
     # (`provisional`) 구성종목 이력 정기 갱신 — 선택 단계, 이력 끝은 KRX 자료가 있는 어제
     if provisional:
         steps.append(["universe", "refresh", "--index", ",".join(indices)])
+        # 8. 편입 종목 소급 — refresh가 늘린 이력에서 새로 들어온 종목만(없으면 바로 끝)
+        steps.append(["universe", "backfill", "--index", ",".join(indices), "--no-lock"])
     return steps
 
 
@@ -1790,7 +1794,11 @@ def cmd_trade_sides_daily(args) -> int:
     from ..universe import current_universe
 
     indices = tuple(x.strip().upper() for x in args.index.split(",") if x.strip())
-    codes = sorted(current_universe(indices).codes())
+    if getattr(args, "codes", None):
+        # 지정 종목(편입 종목 소급 — `universe backfill`)
+        codes = sorted({c.strip().split(":")[-1] for c in args.codes.split(",") if c.strip()})
+    else:
+        codes = sorted(current_universe(indices).codes())
     now = datetime.now(tz=KST)
     markets = tuple(x.strip().upper() for x in args.market_div.split(",") if x.strip())
     plan = plan_daily(codes, now, since=_parse_day(args.since), markets=markets)
@@ -2334,6 +2342,137 @@ def refresh_end(today: date, days, cached) -> date:
         if cached(day):
             return day
     return None
+
+
+def cmd_universe_backfill(args) -> int:
+    """편입 종목 소급 — 새로 들어온 종목의 1분봉·정규장 일봉·체결량을 기존 종목 범위로 채운다.
+
+    상세는 `ingestion/universe_backfill.py` 머리말. 16:10 잠정 적재의 마지막 선택 단계로
+    돌고(`--no-lock`, 적재가 잠금을 이미 잡았다), 따로 돌리면 실행 잠금을 잡는다.
+    """
+    if args.dry_run or args.no_lock:
+        return _universe_backfill_body(args)
+    from ..ingestion.run_lock import LockTimeout, exclusive
+
+    try:
+        with exclusive("universe backfill", log=None if args.log_json else print):
+            return _universe_backfill_body(args)
+    except LockTimeout as exc:
+        _emit({"command": "universe backfill", "error": "LOCK_TIMEOUT",
+               "message": str(exc)}, args.log_json)
+        if not args.log_json:
+            print(f"  ❌ {exc} — 이번 실행은 건너뛴다")
+        return ExitCode.CLI_CONFIG_ERROR
+
+
+def _universe_backfill_body(args) -> int:
+    from ..ingestion import universe_backfill as ub
+    from ..universe import current_universe, flat_intervals
+
+    log = (lambda *_a, **_k: None) if args.log_json else print
+    indices = tuple(x.strip().upper() for x in args.index.split(",") if x.strip())
+    today = datetime.now(tz=KST).date()
+    since = _parse_day(args.since) or ub.backfill_since(today)
+    state = ub.load_state()
+    if args.codes:
+        joiners = {c.strip().split(":")[-1]: None
+                   for c in args.codes.split(",") if c.strip()}
+        todo = dict(joiners)
+    else:
+        current = current_universe(indices).codes()
+        joiners = ub.find_joiners(current, flat_intervals(indices), since)
+        todo = joiners if args.force else ub.pending_joiners(joiners, state, since)
+        # 편입 전 구간을 이미 갖고 있는 종목(예전 편입분)은 끝난 것으로 적고 넘어간다
+        days = ub.minute_days(todo, since)
+        short = dict(ub.uncovered(todo, days))
+        # 1분봉은 있어도 일봉이 소급 구간에서 비면(일일 적재는 그날 명단만 받는다) 할 일이다
+        for c in ub.daily_gap_codes(sorted(todo), since):
+            short.setdefault(c, todo[c])
+        covered = sorted(set(todo) - set(short))
+        if covered and not args.dry_run:
+            stamp = datetime.now(tz=KST).strftime("%Y-%m-%d %H:%M:%S")
+            for c in covered:
+                j = todo[c]
+                state["codes"][c] = {"joined": j.isoformat() if j else None,
+                                     "since": since.isoformat(), "covered": True,
+                                     "minute_days": days.get(f"KRX:{c}", 0),
+                                     "last_run": stamp, "completed_at": stamp}
+            ub.save_state(state)
+        if covered:
+            log(f"  1분봉·일봉을 이미 갖고 있는 편입 종목 {len(covered)}개는 건너뛴다"
+                f"(기준 종목 {days.get(ub.DEFAULT_PROBE, 0)}일의 "
+                f"{ub.COVERED_RATIO:.0%} 이상)")
+        todo = short
+    log(f"편입 종목 소급 — {today}, 소급 시작 {since}, 편입 종목 {len(joiners)}개, "
+        f"할 일 {len(todo)}개")
+    if not todo:
+        _emit({"command": "universe backfill", "since": str(since),
+               "joiners": len(joiners), "todo": 0}, args.log_json)
+        log("  ✅ 소급할 편입 종목이 없다")
+        return ExitCode.OK
+    by_joined = {}
+    for c, j in sorted(todo.items()):
+        by_joined.setdefault(str(j) if j else "편입일 모름", []).append(c)
+    for j, cs in by_joined.items():
+        log(f"  · {j}: {', '.join(cs)}")
+
+    codes = sorted(todo)
+    starts = ub.daily_history_start(codes)
+    build_codes = [c for c in codes if starts.get(c) is None or starts[c] > since]
+    gap_codes = [c for c in ub.daily_gap_codes(codes, since) if c not in build_codes]
+    if args.dry_run:
+        nxt = {}
+        nxt_codes = []
+        log("  [dry-run] NXT 거래 확인(KIS 호출)은 건너뛴다 — NXT 단계는 계획에서 빠진다")
+    else:
+        nxt = ub.probe_nxt(codes)
+        nxt_codes = [c for c, v in nxt.items() if v]
+        unknown = [c for c, v in nxt.items() if v is None]
+        log(f"  NXT 거래 {len(nxt_codes)}개 / 미거래 "
+            f"{sum(1 for v in nxt.values() if v is False)}개"
+            + (f" / 확인 실패 {len(unknown)}개({', '.join(unknown)})" if unknown else ""))
+    if build_codes:
+        log(f"  일봉 이력이 {since} 뒤에서 시작하거나 없는 종목: {', '.join(build_codes)}")
+    if gap_codes:
+        log(f"  일봉이 {since} 이후 비어 있는 종목(구간만 build): {', '.join(gap_codes)}")
+    steps = ub.backfill_steps(codes, since, today, nxt_codes=nxt_codes,
+                              build_codes=build_codes, gap_codes=gap_codes)
+    for st in steps:
+        log("  · python cvdobv.py " + " ".join(st))
+    if args.dry_run:
+        _emit({"command": "universe backfill", "since": str(since), "todo": codes,
+               "steps": [" ".join(s) for s in steps], "dry_run": True}, args.log_json)
+        return ExitCode.OK
+
+    results = []
+    for st in steps:
+        st = st + ["--run-id", data_load_run_id()]
+        log(f"\n▶ {' '.join(st)}", flush=True)
+        rc = int(main(st + (["--log-json"] if args.log_json else [])))
+        results.append({"step": " ".join(st), "exit": rc})
+        if rc not in ub.DONE_EXITS:
+            log(f"  ⚠ 종료 코드 {rc} — 다음 단계는 계속한다. 이 종목들은 다음 실행이 다시 본다")
+
+    done = all(r["exit"] in ub.DONE_EXITS for r in results)
+    stamp = datetime.now(tz=KST).strftime("%Y-%m-%d %H:%M:%S")
+    for c in codes:
+        j = todo.get(c)
+        state["codes"][c] = {
+            "joined": j.isoformat() if j else None, "since": since.isoformat(),
+            "nxt": nxt.get(c), "daily_build": c in build_codes,
+            "daily_gap": c in gap_codes,
+            "last_run": stamp, "completed_at": stamp if done else None,
+            "exits": [r["exit"] for r in results]}
+    path = ub.save_state(state)
+    _emit({"command": "universe backfill", "since": str(since), "codes": codes,
+           "nxt_codes": nxt_codes, "build_codes": build_codes, "gap_codes": gap_codes,
+           "steps": results,
+           "completed": done, "state": path}, args.log_json)
+    log(f"\n  {'✅ 소급 완료' if done else '⚠ 일부 단계 실패 — 다음 실행이 다시 본다'}"
+        f" — {len(codes)}종목, 장부 {_rel(path)}")
+    log("  PC2로 옮기려면: python -m data_transfer.transfer export "
+        f"--start {since} --end {today} --codes {','.join(codes)}")
+    return ExitCode.OK if done else ExitCode.PARTIAL_SUCCESS
 
 
 def cmd_universe_refresh(args) -> int:
@@ -3271,6 +3410,8 @@ def build_parser():
     tsday.add_argument("--index", default="KOSPI200,KOSDAQ150")
     tsday.add_argument("--since", default=None,
                        help="이 날짜부터 확정 미완 거래일을 본다(기본 30일 전)")
+    tsday.add_argument("--codes", default=None,
+                       help="지수 대신 종목코드 직접 지정(쉼표 구분) — 편입 종목 소급용")
     _add_common(tsday)
     tsday.set_defaults(func=cmd_trade_sides_daily)
 
@@ -3557,6 +3698,21 @@ def build_parser():
                           help="스냅샷 날짜(기본 오늘). KIS는 언제나 현재 구성을 준다")
     _add_common(urefresh)
     urefresh.set_defaults(func=cmd_universe_refresh)
+
+    ubackfill = usub.add_parser(
+        "backfill", help="편입 종목 소급 — 새 구성종목의 과거 1분봉·정규장 일봉·체결량"
+                         "(16:10 적재의 마지막 단계)")
+    ubackfill.add_argument("--index", default="KOSPI200,KOSDAQ150")
+    ubackfill.add_argument("--since", default=None,
+                           help="소급 시작일(기본: 기준 종목 1분봉 첫날, 최대 360일 전)")
+    ubackfill.add_argument("--codes", default=None,
+                           help="편입 판정 대신 종목코드 직접 지정(쉼표 구분)")
+    ubackfill.add_argument("--force", action="store_true",
+                           help="장부에 끝난 기록이 있어도 다시 한다")
+    ubackfill.add_argument("--no-lock", action="store_true",
+                           help="실행 잠금을 잡지 않는다(적재 안에서 돌 때)")
+    _add_common(ubackfill)
+    ubackfill.set_defaults(func=cmd_universe_backfill)
 
     umaster = usub.add_parser("security-master",
                               help="상장폐지 포함 종목 명부(스키마 §5)")

@@ -556,14 +556,23 @@ class MinuteCatchup:
         if venue == "NXT":
             from .nxt_volume import nxt_traded
             local = sorted({str(c).split(":")[-1] for c in universe})
-            traded = nxt_traded(self.store, [f"KRX:{c}" for c in local],
-                                target_days[-1])
-            if traded:
-                local = [c for c in local if f"KRX:{c}" in traded]
-            universe = [f"NXT:{c}" for c in local]
-            member_sources = dict(member_sources, venue=(
-                f"NXT 거래 종목 {len(universe)}개" if traded
-                else "NXT 거래 종목을 판정 못 해 전부"))
+            if codes:
+                # 직접 지정한 종목은 그대로 받는다 — 막 편입된 종목은 NX 체결량·NXT 커버리지
+                # 이력이 없어 `nxt_traded`가 거래 종목으로 보지 못한다(2026-12-21 실측:
+                # 12/11 편입 27종목 중 13종목이 NXT 거래인데 판정에서 빠졌다)
+                traded = None
+                universe = [f"NXT:{c}" for c in local]
+                member_sources = dict(member_sources,
+                                      venue=f"직접 지정 {len(universe)}개(판정 생략)")
+            else:
+                traded = nxt_traded(self.store, [f"KRX:{c}" for c in local],
+                                    target_days[-1])
+                if traded:
+                    local = [c for c in local if f"KRX:{c}" in traded]
+                universe = [f"NXT:{c}" for c in local]
+                member_sources = dict(member_sources, venue=(
+                    f"NXT 거래 종목 {len(universe)}개" if traded
+                    else "NXT 거래 종목을 판정 못 해 전부"))
         if limit_securities:
             universe = universe[:limit_securities]
 

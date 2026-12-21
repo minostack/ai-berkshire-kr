@@ -131,12 +131,17 @@ def _range_filter(start: date, end: date):
     return (ds.field(DATE_COLUMN) >= start) & (ds.field(DATE_COLUMN) <= end)
 
 
-def _read_files(paths, start: date, end: date, columns=None):
-    """파일들에서 구간 행만 읽는다. partition 추론은 끈다(`ParquetStore.read` 설명)."""
+def _read_files(paths, start: date, end: date, columns=None, security_ids=None):
+    """파일들에서 구간 행만 읽는다. partition 추론은 끈다(`ParquetStore.read` 설명).
+
+    `security_ids`를 주면 그 종목 행만(종목 지정 내보내기 — 편입 종목 소급분).
+    """
     pa, _ = require_pyarrow()
     import pyarrow.dataset as ds
     tables = []
     flt = _range_filter(start, end)
+    if security_ids is not None:
+        flt = flt & ds.field("security_id").isin(sorted(security_ids))
     for path in paths:
         dataset = ds.dataset(path, format="parquet", partitioning=None)
         have = set(dataset.schema.names)
@@ -487,8 +492,11 @@ def _git_head(root: str):
     return out.stdout.strip() or None
 
 
-def _package_name(start: date, end: date, host: str, now: datetime) -> str:
+def _package_name(start: date, end: date, host: str, now: datetime,
+                  codes=None) -> str:
     span = f"{start:%Y%m%d}" if start == end else f"{start:%Y%m%d}-{end:%Y%m%d}"
+    if codes:
+        span += f"_codes{len(codes)}"
     safe = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in host)
     return f"bars_{span}_{safe}_{now:%Y%m%d%H%M%S}"
 
@@ -510,10 +518,12 @@ def _daily_kinds(tbl) -> dict:
 
 def export_package(start: date, end: date, tables=None, out_dir: str = None,
                    store: ParquetStore = None, with_status: bool = True,
-                   log=print, include_universe: bool = True) -> tuple:
+                   log=print, include_universe: bool = True, codes=None) -> tuple:
     """`[start, end]`의 행을 zip 하나로 쓴다. (경로, manifest)를 돌려준다.
 
     `include_universe`면 구성종목 이력의 지수별 최신 버전도 넣는다(구간과 무관).
+    `codes`를 주면 그 종목(KRX·NXT)의 행만 넣는다 — 편입 종목 소급분을 옮길 때
+    (`universe backfill`). 지수 일봉(`benchmark_bars`)은 종목이 아니라 뺀다.
     """
     _, pq = require_pyarrow()
     if end < start:
@@ -524,7 +534,12 @@ def export_package(start: date, end: date, tables=None, out_dir: str = None,
     os.makedirs(out_dir, exist_ok=True)
     host = socket.gethostname()
     now = datetime.now(tz=KST)
-    package_id = _package_name(start, end, host, now)
+    codes = sorted({str(c).strip().split(":")[-1] for c in codes or [] if str(c).strip()})
+    security_ids = ({f"KRX:{c}" for c in codes} | {f"NXT:{c}" for c in codes}
+                    if codes else None)
+    if codes:
+        tables = [t for t in tables if t != "benchmark_bars"]
+    package_id = _package_name(start, end, host, now, codes)
     final_path = os.path.join(out_dir, package_id + ".zip")
     temp_path = final_path + ".part"
 
@@ -538,6 +553,8 @@ def export_package(start: date, end: date, tables=None, out_dir: str = None,
         "end": end.isoformat(),
         "tables": {},
     }
+    if codes:
+        manifest["codes"] = codes
     if with_status:
         try:
             status = collect_status(start, end, store=store)
@@ -555,7 +572,7 @@ def export_package(start: date, end: date, tables=None, out_dir: str = None,
                 entry["daily_kinds"] = {}
             parts = _partitions(store, table, start, end)
             for seq, (rel, paths) in enumerate(sorted(parts.items()), start=1):
-                tbl = _read_files(paths, start, end)
+                tbl = _read_files(paths, start, end, security_ids=security_ids)
                 if tbl is None:
                     continue
                 tbl = _conform(tbl, columns)

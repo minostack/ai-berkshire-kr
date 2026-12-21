@@ -363,3 +363,22 @@ def test_이력이_없는_옛_묶음도_가져온다(pc1, tmp_path):
     pc2 = ParquetStore(root=str(tmp_path / "pc2" / "data"))
     summary = import_package(path, store=pc2, log=None, codes=["KRX:005930"])
     assert summary["universe"] is None
+
+
+# ── 종목 지정 내보내기(편입 종목 소급분) ─────────────────────
+
+def test_종목을_지정하면_그_종목의_KRX_NXT_행만_담는다(pc1, tmp_path):
+    _write(pc1, [_daily("KRX:000500", D1, 50, "KIS", "bf_run", 2),
+                 _daily("NXT:000500", D1, 50, "KIS", "bf_run", 2),
+                 _daily("KRX:000660", D1, 70, "KIS", "bf_run", 2)], "bf_run")
+    path, manifest = export_package(D1, D2, tables=["daily_bars", "benchmark_bars"],
+                                    out_dir=str(tmp_path / "DOWNLOAD"), store=pc1,
+                                    with_status=False, log=None, codes=["000500"])
+    assert manifest["codes"] == ["000500"]
+    assert "_codes1_" in manifest["package_id"]
+    assert list(manifest["tables"]) == ["daily_bars"]          # 지수 일봉은 뺀다
+    assert manifest["tables"]["daily_bars"]["rows"] == 2       # 000660·005930은 빠진다
+    pc2 = ParquetStore(root=str(tmp_path / "pc2" / "data"))
+    import_package(path, store=pc2, log=None)
+    got = {r["security_id"] for r in _latest(pc2, D1, D2)}
+    assert got == {"KRX:000500", "NXT:000500"}
